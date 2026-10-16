@@ -43,6 +43,7 @@
 				padding: 0;
 				font-family: Arial, sans-serif;
 				font-size: 13pt;
+				unicode-bidi: isolate;
 				user-select: none;
 			}
 			[dir="ltr"] {
@@ -87,11 +88,13 @@
 				white-space: pre-line;
 			}
 			main {
+				max-width: 210mm;
+				margin: 0 auto;
+			}
+			main, main > div {
 				display: grid;
 				grid-template-columns: 1fr;
 				gap: 5mm;
-				max-width: 210mm;
-				margin: 0 auto;
 			}
 			details {
 				background: #FFF;
@@ -116,7 +119,7 @@
 			details[open] summary::after {
 				transform: rotate(180deg);
 			}
-			details:nth-last-child(-n+2) summary {
+			main > details:nth-last-child(-n+2) summary {
 				background: #D21034;
 			}
 			summary ~ :not(fieldset) {
@@ -130,7 +133,7 @@
 				line-height: 0;
 				font-size: 0;
 			}
-			a, label {
+			a, details label {
 				color: #D21034;
 				font-weight: bold;
 				text-decoration: underline;
@@ -142,12 +145,12 @@
 			a:visited {
 				color: #D21034;
 			}
-			fieldset {
+			details fieldset {
 				margin: 5mm 5mm 0 5mm;
 				border: 1.5pt dashed #D21034;
 				border-radius: 2mm;
 			}
-			fieldset:has(button:active), details:has(label[for="button1"]:active) fieldset {
+			details fieldset:has(button:active), details:has(label[for="button1"]:active) fieldset {
 				border-color: #006633;
 				border-style: solid;
 			}
@@ -211,7 +214,7 @@
 				summary::after {
 					content: none;
 				}
-				fieldset {
+				details fieldset {
 					border: .5pt solid #000;
 					border-radius: unset;
 				}
@@ -230,6 +233,101 @@
 					display: none;
 				}
 			}
+			main > fieldset {
+				display: flex;
+				flex-direction: column;
+				position: relative;
+				overflow: hidden;
+				outline: none;
+				border: none;
+				background: transparent;
+				border-radius: 2mm;
+				box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+			}
+			main > fieldset > input {
+				display: none;
+			}
+			main > fieldset > label {
+				padding: 5mm;
+				background: #FFF;
+				cursor: pointer;
+			}
+			main > fieldset > :checked + label {
+				order: -1;
+				z-index: 1;
+				background: #006633;
+				color: #FFF;
+				font-weight: bold;
+				display: grid;
+				grid-template-columns: auto 1fr auto;
+			}
+			main > fieldset {
+				--title: attr(data-title);
+				counter-reset: option-counter 0;
+			}
+			main > fieldset > label[for] {
+				counter-increment: option-counter;
+			}
+			main > fieldset:not([data-number]) > :checked + label::before {
+				content: var(--title) ":\00A0";
+			}
+			main > fieldset[data-number] > :checked + label::before {
+				content: var(--title) " " counter(option-counter) ":\00A0";
+			}
+			main > fieldset > :checked + label::after {
+				content: '▼';
+			}
+			main > fieldset:focus-within > :checked + label::after {
+				transform: rotate(180deg);
+			}
+			main > fieldset > label:first-of-type {
+				position: absolute;
+				inset: 0;
+				z-index: 2;
+				background: transparent;
+			}
+			main > fieldset:focus-within > label:first-of-type ~ label {
+				z-index: 3;
+			}
+			main > fieldset:has(:active) > label:first-of-type {
+				bottom: auto;
+			}
+			main > fieldset > label:not(:first-of-type) {
+				border-bottom: 1px solid #EEE;
+			}
+			main > fieldset:not(:focus-within, :has(:active)) > label:first-of-type ~ :not(:checked) + label {
+				position: absolute;
+				inset: 0;
+			}
+			main > fieldset:nth-of-type(1):not(:has(#group1-opt1:checked)) ~ #group2,
+			main > fieldset:nth-of-type(1):not(:has(#group1-opt2:checked)) ~ #group3,
+			main:has(#group1-opt1:checked):not(:has(#group2-opt1:checked)) > #group4,
+			main:has(#group1-opt2:checked):not(:has(#group3-opt1:checked)) > #group4,
+			main:has(#group1-opt1:checked):not(:has(#group2-opt2:checked)) > #group5,
+			main:has(#group1-opt2:checked) > #group5,
+			main:has(#group1-opt1:checked):not(:has(#group2-opt3:checked)) > #group6,
+			main:has(#group1-opt2:checked):not(:has(#group3-opt3:checked)) > #group6,
+			main:has(#group1-opt1:checked):not(:has(#group2-opt4:checked)) > #group7,
+			main:has(#group1-opt2:checked):not(:has(#group3-opt2:checked)) > #group7,
+			main:not(:has(#group2-opt1:checked, #group3-opt1:checked):has(#group4-opt1:checked)) > #group4-opt1-content,
+			main:not(:has(#group2-opt1:checked, #group3-opt1:checked):has(#group4-opt2:checked)) > #group4-opt2-content,
+			main:not(:has(#group2-opt1:checked, #group3-opt1:checked):has(#group4-opt3:checked)) > #group4-opt3-content,
+			main:not(:has(#group2-opt1:checked, #group3-opt1:checked):has(#group4-opt4:checked)) > #group4-opt4-content,
+			main:not(:has(#group2-opt1:checked, #group3-opt1:checked):has(#group4-opt5:checked)) > #group4-opt5-content,
+			main:not(:has(#group2-opt1:checked, #group3-opt1:checked):has(#group4-opt6:checked)) > #group4-opt6-content,
+			main:not(:has(#group2-opt2:checked):has(#group5-opt1:checked)) > #group5-opt1-content,
+			main:not(:has(#group2-opt2:checked):has(#group5-opt2:checked)) > #group5-opt2-content,
+			main:not(:has(#group2-opt2:checked):has(#group5-opt3:checked)) > #group5-opt3-content,
+			main:not(:has(#group2-opt2:checked):has(#group5-opt4:checked)) > #group5-opt4-content,
+			main:not(:has(#group2-opt3:checked, #group3-opt3:checked):has(#group6-opt1:checked)) > #group6-opt1-content,
+			main:not(:has(#group2-opt3:checked, #group3-opt3:checked):has(#group6-opt2:checked)) > #group6-opt2-content,
+			main:not(:has(#group2-opt3:checked, #group3-opt3:checked):has(#group6-opt3:checked)) > #group6-opt3-content,
+			main:not(:has(#group2-opt3:checked, #group3-opt3:checked):has(#group6-opt4:checked)) > #group6-opt4-content,
+			main:not(:has(#group2-opt4:checked, #group3-opt2:checked):has(#group7-opt1:checked)) > #group7-opt1-content,
+			main:not(:has(#group2-opt4:checked, #group3-opt2:checked):has(#group7-opt2:checked)) > #group7-opt2-content,
+			main:not(:has(#group2-opt4:checked, #group3-opt2:checked):has(#group7-opt3:checked)) > #group7-opt3-content {
+				display: none;
+			}
 		</style>
 		<script>
 			const copyFieldsetText = element => {
@@ -244,77 +342,249 @@
 	<body>
 		<header>
 			<h1>الجمهورية الجزائرية الديمقراطية الشعبية
-			وزارة التربية الوطنية
-			مادة المعلوماتية للسنة الأولى ثانوي</h1>
+			وزارة التربية الوطنية</h1>
 		</header>
 		<main>
-			<details open>
-				<summary>إشكالية الوحدة التعليمية الأولى للمجال التعلمي الأول – جذع مشترك علوم وتكنولوجيا وجذع مشترك آداب</summary>
-				<p>
-					في ظل التحول الرقمي المتسارع في مختلف المجالات، كيف يمكن استثمار هذه التقنيات لتعزيز تبادل المعرفة وضمان صحة المعلومة؟
-				</p>
-			</details>
-			<details>
-				<summary>المفاهيم الأساسية</summary>
-				<p>
-					<u>مفهوم البيانات</u>: هي مجموعة من الحروف والأرقام والرموز والصور المجردة التي يتم جمعها دون معالجة، ولا تعطي معنى واضحاً بحد ذاتها حتى تُوضع في سياقها وتُنظّم.
-					<u>مفهوم المعلومات</u>: هي البيانات التي تم تنظيمها ومعالجتها وتحليلها في سياق محدد، بحيث أصبحت ذات معنى وفائدة عملية تساعد على اتخاذ القرارات.
-					<u>مفهوم التقنية</u>: هي التطبيق العملي للعلوم والمعارف والأدوات والمعدات البرمجية والمادية في مجالات مختلفة، لتسهيل المهام اليومية وتلبية الاحتياجات وحل المشكلات بفاعلية.
-					<u>مفهوم المعلوماتية</u>: هو علم المعالجة الآلية للمعلومات باستخدام الحواسيب والأجهزة الرقمية، وتعتمد على التفاعل والمكاملة بين العتاد Hardware والبرمجيات Software.
-					<u>مفهوم تكنولوجيا الإعلام والاتصال</u>: هي مجموعة الأدوات والوسائل التقنية والأنظمة الإلكترونية المستخدمة لإنتاج ومعالجة وتخزين وتبادل المعلومات بمختلف أشكالها (صوت، صورة، نص) بكل سرعة ودقة عبر شبكات الاتصال المختلفة.
-				</p>
-			</details>
-			<details>
-				<summary>مجالات تقنية المعلومات</summary>
-				<p>
-					<u>التعليم والبحث العلمي</u>: المنصات الرقمية للتعليم عن بُعد والتعليم الافتراضي، المكتبات الإلكترونية.
-					<u>الصحة</u>: رقمنة ملفات المرضى إلكترونياً وتسيير الخدمات الطبية عبر الأنظمة الرقمية، الأجهزة الطبية الرقمية والتصوير الإشعاعي وتطبيقات الجراحة الدقيقة عن بُعد.
-					<u>الإدارة العمومية</u>: رقمنة المعاملات الإدارية للحصول على الوثائق الرسمية وسرعة معالجة الملفات.
-					<u>البنوك والخدمات المصرفية الإلكترونية</u>: اعتماد البنوك الإلكترونية والمعاملات المالية المباشرة وتطوير عمليات الدفع الإلكتروني والتجارة الإلكترونية.
-				</p>
-			</details>
-			<details>
-				<summary>مراحل تطور تكنولوجيا الإعلام والاتصال</summary>
-				<p>
-					<u>العصر الميكانيكي القديم (قبل 1450م)</u>: استخدام الرموز، النقوش، أوراق البردي، والأدوات الحسابية البسيطة كالعداد الصيني.
-					<u>العصر الميكانيكي (1450م - 1840م)</u>: آلات الطباعة والآلات الحاسبة الميكانيكية مثل آلة باسكال.
-					<u>العصر الكهروميكانيكي (1840م - 1940م)</u>: التلغراف، الهاتف، والحواسيب الأولى الضخمة.
-					<u>العصر الإلكتروني (1940م - الحاضر)</u>: الصمامات المفرغة، الترانزستور، الدوائر المدمجة، الأنترنيت، والذكاء الاصطناعي.
-				</p>
-			</details>
-			<details open>
-				<summary>النشاط الأول – يُنجز في نهاية الأسبوع ويُقَيَّم في الحصة المقبلة</summary>
-				<p>
-					<u>الكفاءة المستهدفة</u>: توظيف الذكاء الاصطناعي لإنشاء صفحة ويب حول الوحدة التعليمية الأولى للمجال التعلمي الأول.
-					<u>الوسائل المطلوبة</u>: حاسوب متصل بالأنترنيت أو هاتف ذكي.
-					<u>خطوات التنفيذ</u>: <span> افتح المتصفّح للولوج إلى موقع الأستاذ، ثم اتّبع التعليمات الموضّحة لتنفيذ النشاط الخاص بالوحدة التعليمية عبر الرابط: <a href="https://zitouninformatique.github.io/" target="_blank" rel="noopener" dir="ltr">https://zitouninformatique.github.io/</a></span>
-				</p>
-				<p>
-					1. <a href="https://gemini.google.com" target="_blank" rel="noopener">انقر هنا لفتح موقع Gemini في تبويب جديد</a>، ثم سجل الدخول باستخدام حساب Google الخاص بك.
-					2. انقر على الزر <label for="button1">نسخ التعليمات والتوجيهات</label> أدناه ثم ألصقها في صندوق محادثة Gemini، وانقر على زر الإرسال.
-				</p>
-				<fieldset>
-					<legend><button type="button" id="button1" onclick="copyFieldsetText(this)">نسخ التعليمات والتوجيهات</button></legend>
+			<fieldset data-title="مادة المعلوماتية للسنة الأولى ثانوي جذع مشترك">
+				<label tabindex="0"></label>
+				<input type="radio" id="group1-opt1" name="group1" checked>
+				<label for="group1-opt1">علوم وتكنولوجيا</label>
+				<input type="radio" id="group1-opt2" name="group1">
+				<label for="group1-opt2">آداب</label>
+			</fieldset>
+			<fieldset data-title="المجال التعلمي" data-number id="group2">
+				<label tabindex="0"></label>
+				<input type="radio" id="group2-opt1" name="group2" checked>
+				<label for="group2-opt1">بيئة التعامل مع الحاسوب</label>
+				<input type="radio" id="group2-opt2" name="group2">
+				<label for="group2-opt2">المخططات الانسيابية والخوارزميات</label>
+				<input type="radio" id="group2-opt3" name="group2">
+				<label for="group2-opt3">تقنيات الويب</label>
+				<input type="radio" id="group2-opt4" name="group2">
+				<label for="group2-opt4">المكتبية</label>
+			</fieldset>
+			<fieldset data-title="المجال التعلمي" data-number id="group3">
+				<label tabindex="0"></label>
+				<input type="radio" id="group3-opt1" name="group3" checked>
+				<label for="group3-opt1">بيئة التعامل مع الحاسوب</label>
+				<input type="radio" id="group3-opt2" name="group3">
+				<label for="group3-opt2">المكتبية</label>
+				<input type="radio" id="group3-opt3" name="group3">
+				<label for="group3-opt3">تقنيات الويب</label>
+			</fieldset>
+			<fieldset data-title="الوحدة التعليمية" data-number id="group4">
+				<label tabindex="0"></label>
+				<input type="radio" id="group4-opt1" name="group4">
+				<label for="group4-opt1">تقنية المعلومات</label>
+				<input type="radio" id="group4-opt2" name="group4" checked>
+				<label for="group4-opt2">تجميع الحاسوب</label>
+				<input type="radio" id="group4-opt3" name="group4">
+				<label for="group4-opt3">نظام التشغيل</label>
+				<input type="radio" id="group4-opt4" name="group4">
+				<label for="group4-opt4">لوحة التحكم</label>
+				<input type="radio" id="group4-opt5" name="group4">
+				<label for="group4-opt5">حماية الحاسوب</label>
+				<input type="radio" id="group4-opt6" name="group4">
+				<label for="group4-opt6">الشبكة المحلية</label>
+			</fieldset>
+			<fieldset data-title="الوحدة التعليمية" data-number id="group5">
+				<label tabindex="0"></label>
+				<input type="radio" id="group5-opt1" name="group5" checked>
+				<label for="group5-opt1">المخطط الانسيابي</label>
+				<input type="radio" id="group5-opt2" name="group5">
+				<label for="group5-opt2">إنشاء المخطط الانسيابي</label>
+				<input type="radio" id="group5-opt3" name="group5">
+				<label for="group5-opt3">مدخل إلى الخوارزمية</label>
+				<input type="radio" id="group5-opt4" name="group5">
+				<label for="group5-opt4">التعليمات الأساسية</label>
+			</fieldset>
+			<fieldset data-title="الوحدة التعليمية" data-number id="group6">
+				<label tabindex="0"></label>
+				<input type="radio" id="group6-opt1" name="group6" checked>
+				<label for="group6-opt1">المتصفح</label>
+				<input type="radio" id="group6-opt2" name="group6">
+				<label for="group6-opt2">إنشاء صفحة ويب</label>
+				<input type="radio" id="group6-opt3" name="group6">
+				<label for="group6-opt3">استغلال أدوات التواصل</label>
+				<input type="radio" id="group6-opt4" name="group6">
+				<label for="group6-opt4">البريد الإلكتروني</label>
+			</fieldset>
+			<fieldset data-title="الوحدة التعليمية" data-number id="group7">
+				<label tabindex="0"></label>
+				<input type="radio" id="group7-opt1" name="group7" checked>
+				<label for="group7-opt1">معالج النصوص</label>
+				<input type="radio" id="group7-opt2" name="group7">
+				<label for="group7-opt2">جدول البيانات</label>
+				<input type="radio" id="group7-opt3" name="group7">
+				<label for="group7-opt3">العروض التقديمية</label>
+			</fieldset>
+			<div id="group4-opt1-content">
+				<details open>
+					<summary>الإشكالية</summary>
 					<p>
-						أنشئ صفحة ويب متجاوبة مع مختلف الشاشات، مصممة كمستند قابل للتعديل بحجم A4، وفق الشروط التالية:
-						1. عرض واجهة الصفحة باللون الأبيض وسط خلفية رمادية فاتحة تسمح بمعاينة المحتوى وتعديله قبل الطباعة، مع تحديد الهوامش بـ 1 سم من الجهات الأربع.
-						2. شرح وتوضيح جميع المفاهيم الواردة أدناه دون استثناء، مع مراعاة السلامة اللغوية إملائياً ونحوياً، واستخدام المصطلحات العلمية المعتمدة في المناهج التعليمية الجزائرية:
-						– مفهوم البيانات؛
-						– مفهوم المعلومات؛
-						– مفهوم التقنية؛
-						– مفهوم المعلوماتية؛
-						– مجالات تقنية المعلومات؛
-						– مفهوم تكنولوجيا الإعلام والاتصال؛
-						– أهم مراحل تطور تكنولوجيا الإعلام والاتصال.
-						3. توثيق جميع المحتويات بالاعتماد على المراجع والمصادر العربية المعتمدة، من كتب ومقالات أكاديمية ووثائق رسمية.
+						في ظل التحول الرقمي المتسارع في مختلف المجالات، كيف يمكن استثمار هذه التقنيات لتعزيز تبادل المعرفة وضمان صحة المعلومة؟
 					</p>
-				</fieldset>
-				<p>
-					3. قم بتحميل الملف بعد إنشائه عبر Gemini، ثم افتحه لمعاينته وحدّد الأخطاء إن وُجدت للذكاء الاصطناعي لتصحيحها.
-					4. <a href="https://forms.gle/xMnnbHFiTcvQqqgUA" target="_blank" rel="noopener">انقر هنا لفتح استمارة تسليم النشاط في تبويب جديد</a>، ثم املأ الاسم الكامل باللغة العربية، واختر القسم ورقم النشاط، وارفع ملف النشاط بعد التأكد من تحقيق جميع المتطلبات، ثم اضغط على زر الإرسال.
-					<u>ملاحظة</u>: اقترح على الذكاء الاصطناعي إضافة تعديلات وخصائص جديدة وفق رؤيتك.
-				</p>
-			</details>
+				</details>
+				<details>
+					<summary>المفاهيم الأساسية</summary>
+					<p>
+						<u>مفهوم البيانات</u>: هي مجموعة من الحروف والأرقام والرموز والصور المجردة التي يتم جمعها دون معالجة، ولا تعطي معنى واضحاً بحد ذاتها حتى تُوضع في سياقها وتُنظّم.
+						<u>مفهوم المعلومات</u>: هي البيانات التي تم تنظيمها ومعالجتها وتحليلها في سياق محدد، بحيث أصبحت ذات معنى وفائدة عملية تساعد على اتخاذ القرارات.
+						<u>مفهوم التقنية</u>: هي التطبيق العملي للعلوم والمعارف والأدوات والمعدات البرمجية والمادية في مجالات مختلفة، لتسهيل المهام اليومية وتلبية الاحتياجات وحل المشكلات بفاعلية.
+						<u>مفهوم المعلوماتية</u>: هو علم المعالجة الآلية للمعلومات باستخدام الحواسيب والأجهزة الرقمية، وتعتمد على التفاعل والمكاملة بين العتاد Hardware والبرمجيات Software.
+						<u>مفهوم تكنولوجيا الإعلام والاتصال</u>: هي مجموعة الأدوات والوسائل التقنية والأنظمة الإلكترونية المستخدمة لإنتاج ومعالجة وتخزين وتبادل المعلومات بمختلف أشكالها (صوت، صورة، نص) بكل سرعة ودقة عبر شبكات الاتصال المختلفة.
+					</p>
+				</details>
+				<details>
+					<summary>مجالات تقنية المعلومات</summary>
+					<p>
+						<u>التعليم والبحث العلمي</u>: المنصات الرقمية للتعليم عن بُعد والتعليم الافتراضي، المكتبات الإلكترونية.
+						<u>الصحة</u>: رقمنة ملفات المرضى إلكترونياً وتسيير الخدمات الطبية عبر الأنظمة الرقمية، الأجهزة الطبية الرقمية والتصوير الإشعاعي وتطبيقات الجراحة الدقيقة عن بُعد.
+						<u>الإدارة العمومية</u>: رقمنة المعاملات الإدارية للحصول على الوثائق الرسمية وسرعة معالجة الملفات.
+						<u>البنوك والخدمات المصرفية الإلكترونية</u>: اعتماد البنوك الإلكترونية والمعاملات المالية المباشرة وتطوير عمليات الدفع الإلكتروني والتجارة الإلكترونية.
+					</p>
+				</details>
+				<details>
+					<summary>مراحل تطور تكنولوجيا الإعلام والاتصال</summary>
+					<p>
+						<u>العصر الميكانيكي القديم (قبل 1450م)</u>: استخدام الرموز، النقوش، أوراق البردي، والأدوات الحسابية البسيطة كالعداد الصيني.
+						<u>العصر الميكانيكي (1450م - 1840م)</u>: آلات الطباعة والآلات الحاسبة الميكانيكية مثل آلة باسكال.
+						<u>العصر الكهروميكانيكي (1840م - 1940م)</u>: التلغراف، الهاتف، والحواسيب الأولى الضخمة.
+						<u>العصر الإلكتروني (1940م - الحاضر)</u>: الصمامات المفرغة، الترانزستور، الدوائر المدمجة، الأنترنيت، والذكاء الاصطناعي.
+					</p>
+				</details>
+				<details open>
+					<summary>النشاط الأول – يُنجز في نهاية الأسبوع ويُقَيَّم في الحصة المقبلة</summary>
+					<p>
+						<u>الكفاءة المستهدفة</u>: توظيف الذكاء الاصطناعي لإنشاء صفحة ويب حول الوحدة التعليمية الأولى للمجال التعلمي الأول.
+						<u>الوسائل المطلوبة</u>: حاسوب متصل بالأنترنيت أو هاتف ذكي.
+						<u>خطوات التنفيذ</u>: <span> افتح المتصفّح للولوج إلى موقع الأستاذ، ثم اتّبع التعليمات الموضّحة لتنفيذ النشاط الخاص بالوحدة التعليمية عبر الرابط: <a href="https://zitouninformatique.github.io/" target="_blank" rel="noopener" dir="ltr">https://zitouninformatique.github.io/</a></span>
+					</p>
+					<p>
+						1. <a href="https://gemini.google.com" target="_blank" rel="noopener">انقر هنا لفتح موقع Gemini في تبويب جديد</a>، ثم سجل الدخول باستخدام حساب Google الخاص بك.
+						2. انقر على الزر <label for="button1">نسخ التعليمات والتوجيهات</label> أدناه ثم ألصقها في صندوق محادثة Gemini، وانقر على زر الإرسال.
+					</p>
+					<fieldset>
+						<legend><button type="button" id="button1" onclick="copyFieldsetText(this)">نسخ التعليمات والتوجيهات</button></legend>
+						<p>
+							أنشئ صفحة ويب متجاوبة مع مختلف الشاشات، مصممة كمستند قابل للتعديل بحجم A4، وفق الشروط التالية:
+							1. عرض واجهة الصفحة باللون الأبيض وسط خلفية رمادية فاتحة تسمح بمعاينة المحتوى وتعديله قبل الطباعة، مع تحديد الهوامش بـ 1 سم من الجهات الأربع.
+							2. شرح وتوضيح جميع المفاهيم الواردة أدناه دون استثناء، مع مراعاة السلامة اللغوية إملائياً ونحوياً، واستخدام المصطلحات العلمية المعتمدة في المناهج التعليمية الجزائرية:
+							– مفهوم البيانات؛
+							– مفهوم المعلومات؛
+							– مفهوم التقنية؛
+							– مفهوم المعلوماتية؛
+							– مجالات تقنية المعلومات؛
+							– مفهوم تكنولوجيا الإعلام والاتصال؛
+							– أهم مراحل تطور تكنولوجيا الإعلام والاتصال.
+							3. توثيق جميع المحتويات بالاعتماد على المراجع والمصادر العربية المعتمدة، من كتب ومقالات أكاديمية ووثائق رسمية.
+						</p>
+					</fieldset>
+					<p>
+						3. قم بتحميل الملف بعد إنشائه عبر Gemini، ثم افتحه لمعاينته وحدّد الأخطاء إن وُجدت للذكاء الاصطناعي لتصحيحها.
+						4. <a href="https://forms.gle/xMnnbHFiTcvQqqgUA" target="_blank" rel="noopener">انقر هنا لفتح استمارة تسليم النشاط في تبويب جديد</a>، ثم املأ الاسم الكامل باللغة العربية، واختر القسم ورقم النشاط، وارفع ملف النشاط بعد التأكد من تحقيق جميع المتطلبات، ثم اضغط على زر الإرسال.
+						<u>ملاحظة</u>: اقترح على الذكاء الاصطناعي إضافة تعديلات وخصائص جديدة وفق رؤيتك.
+					</p>
+				</details>
+			</div>
+			<div id="group4-opt2-content">
+				<details open>
+					<summary>الإشكالية</summary>
+					<p>
+						طلب منك أحد أصدقائك مساعدته في تحديد مكونات حاسوب ألعاب لشرائها، ما هي قائمة المكونات التي تقترحها مع شرح دورها وكيفية تركيبها؟
+					</p>
+				</details>
+				<details>
+					<summary>مفهوم الحاسوب</summary>
+					<p>
+						الحاسوب هو جهاز إلكتروني مبرمج قادر على استقبال البيانات، التخزين، والمعالجة الآلية والسريعة للبيانات عن طريق تنفيذ أرقام وحسابات برمجية للوصول إلى نتائج ومعلومات مفيدة.
+					</p>
+				</details>
+				<details>
+					<summary>مكونات الحاسوب</summary>
+					<p>
+						<u>صندوق الحاسوب Computer Case</u>: الهيكل الخارجي المعدني أو البلاستيكي الذي يضم ويحمي جميع المكونات الداخلية ويوفر منافذ للتهوية والتبريد.
+						<u>مزود الطاقة Power Supply Unit - PSU</u>: الوحدة المسؤولة عن تحويل التيار الكهربائي وتغذية كافة مكونات الحاسوب الداخلية بجهود مستقرة وآمنة.
+						<u>اللوحة الأم Motherboard</u>: اللوحة الإلكترونية الرئيسية التي تربط جميع هذه المكونات ببعضها البعض وتؤمن التوصيل الكهربائي وتبادل المعلومات بينها.
+						<u>الذاكرة الميتة Read-Only Memory - ROM</u>: ذاكرة دائمة تخزن برامج التشغيل الأساسية والإقلاع BIOS التي لا يمكن تعديلها بسهولة ولا تتأثر بانقطاع التيار الكهربائي.
+						<u>الذاكرة الحية Random Access Memory - RAM</u>: ذاكرة مؤقتة سريعة التي تخزن البيانات والبرامج الجاري تنفيذها حالياً من طرف المعالج، وتفقد محتواها عند انقطاع الكهرباء.
+						<u>المعالج Central Processing Unit - CPU</u>: المسؤول عن تنفيذ العمليات الحسابية والمنطقية وتفسير التعليمات والتحكم في باقي الوحدات.
+						<u>بطاقة الشاشة Graphic Card / GPU</u>: البطاقة المسؤولة عن معالجة البيانات البصرية ورسم الصور والمشاهد ثلاثية الأبعاد وعرضها على الشاشة بوضوح وسلاسة.
+						<u>بطاقة الصوت Sound Card</u>: المسؤول عن معالجة وإدارة إشارات الصوت الرقمية وتحويلها إلى إشارات مسموعة عبر السماعات أو استقبالها من الميكروفون.
+						<u>بطاقة الشبكة Network Card</u>: لوحدة المسؤولة عن ربط الحاسوب بشبكات الحاسوب المحلية LAN أو شبكة الإنترنت سلكياً أو لاسلكياً لنقل وتبادل البيانات.
+					</p>
+				</details>
+				<details>
+					<summary>وحدات الإدخال والإخراج</summary>
+					<p>
+						تُعرف وحدات الإدخال بأنها الأجهزة التي تسمح للمستخدم بإدخال البيانات والتعليمات إلى الحاسوب. بينما تُعرف وحدات الإخراج بأنها الأجهزة المسؤولة عن عرض وتصدير النتائج والمعلومات للعميل.
+						<u>وحدات الإدخال</u>: هي كافة المعدات والوسائط والملحقات التي تُستخدم لإدخال البيانات، النصوص، الأوامر، والرموز من المستخدم أو البيئة الخارجية إلى داخل وحدة المعالجة بالتعليمات الرقمية، مثل: لوحة المفاتيح Keyboard، الفأرة Mouse، الماسح الضوئي Scanner، الميكروفون Microphone، الكاميرا Webcam.
+						<u>وحدات الإخراج</u>: هي الوسائط والأجهزة المسؤولة عن عرض وتصدير النتائج، المعلومات، والبيانات المعالجة من الحاسوب إلى المستخدم في شكل مفهوم بصرياً أو صوتياً أو ورقياً، مثل: الشاشة Monitor، الطابعة Printer، مكبرات الصوت Speakers، العارض الضوئي Projector، الراسمة Plotter.
+						<u>وحدات الإدخال والإخراج المشتركة</u>: هي المعدات والوسائط التبادلية التي تملك القدرة المزدوجة على إدخال البيانات إلى الحاسوب وإخراج وتصدير المعلومات منه في نفس الوقت، مثل: الشاشة اللمسية Touch Screen، ذاكرة التخزين الخارجي External Storage، مودم Modem.
+					</p>
+				</details>
+				<details>
+					<summary>وحدة المعالجة والتخزين</summary>
+					<p>
+						تعتبر وحدة المعالجة المركزية CPU عقل الحاسوب، بينما تنقسم وحدات التخزين إلى ذاكرة رئيسية (الذاكرة الحية RAM والذاكرة الميتة ROM) ووحدات تخزين ثانوية مثل القرص الصلب.
+					</p>
+				</details>
+				<details>
+					<summary>تمثيل المعلومات في الحاسوب</summary>
+					<p>
+						تُُمثل كافة البيانات داخل الحاسوب باستخدام النظام الثنائي Binary System المكون من الرقمين الثنائيين 0 و1، ويُسمى أصغر عنصر تخزين بالبت Bit. يتكون البايت Byte من 8 بت.
+						<u>الكيلوبايت Kilobyte</u>: 1024 بايت.
+						<u>الميجابايت Megabyte</u>: 1024 كيلوبايت.
+						<u>الجيجابايت Gigabyte</u>: 1024 ميجابايت.
+						<u>التيرابايت Terabyte</u>: 1024 جيجابايت.
+					</p>
+				</details>
+			</div>
+			<div id="group4-opt3-content">
+				
+			</div>
+			<div id="group4-opt4-content">
+				
+			</div>
+			<div id="group4-opt5-content">
+				
+			</div>
+			<div id="group4-opt6-content">
+				
+			</div>
+			<div id="group5-opt1-content">
+				
+			</div>
+			<div id="group5-opt2-content">
+				
+			</div>
+			<div id="group5-opt3-content">
+				
+			</div>
+			<div id="group5-opt4-content">
+				
+			</div>
+			<div id="group6-opt1-content">
+				
+			</div>
+			<div id="group6-opt2-content">
+				
+			</div>
+			<div id="group6-opt3-content">
+				
+			</div>
+			<div id="group6-opt4-content">
+				
+			</div>
+			<div id="group7-opt1-content">
+				
+			</div>
+			<div id="group7-opt2-content">
+				
+			</div>
+			<div id="group7-opt3-content">
+				
+			</div>
 			<details>
 				<summary>نصائح وإرشادات</summary>
 				<p>
